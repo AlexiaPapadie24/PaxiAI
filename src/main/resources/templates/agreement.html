@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${agreement.title} + ' - PaxiAI'">Agreement - PaxiAI</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="../static/css/style.css">
+    <script th:src="@{/js/app.js}" src="../static/js/app.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="wrap">
+        <a class="brand" th:href="@{/}" href="index.html">Paxi<span>AI</span></a>
+        <nav class="pillnav">
+            <a class="on" th:href="@{/}" href="index.html">Home</a>
+            <a th:href="@{/#agreements}" href="#agreements">Agreements</a>
+            <a th:href="@{/#how}" href="#how">How it works</a>
+        </nav>
+        <a class="btn-lite" th:href="@{/#upload}" href="#upload">Upload</a>
+    </div>
+</header>
+
+<div class="notice demo" th:if="${demo}">
+    <div class="wrap"><strong>Demo mode.</strong> These results are sample data and are not read from the document.
+        Set <code>LLM_API_KEY</code> and restart the application for real analysis.</div>
+</div>
+
+<main class="wrap">
+
+    <a class="back" th:href="@{/}" href="index.html">&larr; All agreements</a>
+
+    <div class="page-head">
+        <div>
+            <h1 th:text="${agreement.title}">Minsk II ceasefire, 2015</h1>
+            <div class="page-meta"><span th:text="${agreement.fileName}">minsk-ii.pdf</span> &middot; <span th:text="${agreement.uploadedAtText}">3 Nov 2026, 14:20</span></div>
+        </div>
+        <form th:action="@{/agreements/{id}/delete(id=${agreement.id})}" method="post"
+              onsubmit="return confirm('Delete this agreement and its results?');">
+            <button class="btn-text" type="submit">Delete</button>
+        </form>
+    </div>
+
+    <!-- analiza a esuat -->
+    <div class="notice error" th:if="${analysis == null}">
+        <div class="wrap">
+            <strong>The analysis failed.</strong>
+            <span th:text="${agreement.errorMessage}">Error text</span>
+        </div>
+    </div>
+
+    <th:block th:if="${analysis != null}">
+
+        <!-- scor -->
+        <div class="overview">
+            <div>
+                <div class="label">Clarity and monitorability</div>
+                <div class="gauge mid" th:class="|gauge ${analysis.levelClass()}|">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <circle class="track" cx="60" cy="60" r="52"/>
+                        <circle class="arc" cx="60" cy="60" r="52" style="stroke-dashoffset: 118"
+                                th:style="|stroke-dashoffset: ${326.7 * (100 - analysis.clarityScore()) / 100}|"/>
+                    </svg>
+                    <div class="gauge-num"><span th:text="${analysis.clarityScore()}">64</span><small>/ 100</small></div>
+                </div>
+                <div class="score-level mid" th:class="|score-level ${analysis.levelClass()}|" th:text="${analysis.level()}">Partly clear</div>
+                <svg id="radar" class="radar" viewBox="-50 0 300 210" aria-label="Radar chart of the four criteria"></svg>
+            </div>
+            <div>
+                <div class="criterion" th:each="c : ${analysis.criteria()}" th:attr="data-name=${c.name()},data-score=${c.score()}" data-name="Obligations" data-score="78">
+                    <div class="criterion-top"><span th:text="${c.name()}">Obligations</span><span th:text="${c.score()}">78</span></div>
+                    <div class="bar"><span th:style="|width: ${c.score()}%|" style="width: 78%"></span></div>
+                    <p th:text="${c.comment()}">Most obligations name the party and the action.</p>
+                </div>
+                <div class="criterion" th:remove="all" data-name="Deadlines" data-score="55">
+                    <div class="criterion-top"><span>Deadlines</span><span>55</span></div>
+                    <div class="bar"><span style="width: 55%"></span></div>
+                    <p>Some deadlines are exact, others use vague words.</p>
+                </div>
+                <div class="criterion" th:remove="all" data-name="Verification" data-score="66">
+                    <div class="criterion-top"><span>Verification</span><span>66</span></div>
+                    <div class="bar"><span style="width: 66%"></span></div>
+                    <p>A commission exists, but its powers are not detailed.</p>
+                </div>
+                <div class="criterion" th:remove="all" data-name="Violation conditions" data-score="30">
+                    <div class="criterion-top"><span>Violation conditions</span><span>30</span></div>
+                    <div class="bar"><span style="width: 30%"></span></div>
+                    <p>Violations are not defined.</p>
+                </div>
+                <p class="summary" th:if="${!#strings.isEmpty(analysis.summary())}" th:text="${analysis.summary()}">Summary of the agreement.</p>
+            </div>
+        </div>
+
+        <div class="tiles">
+            <div><b th:text="${#lists.size(analysis.obligations())}">5</b><span>obligations</span></div>
+            <div><b th:text="${#lists.size(analysis.exceptions())}">2</b><span>exceptions</span></div>
+            <div><b th:text="${#lists.size(analysis.verification())}">2</b><span>verification mechanisms</span></div>
+            <div class="warn"><b th:text="${#lists.size(analysis.ambiguousIssues())}">3</b><span>ambiguous phrases</span></div>
+            <div class="warn"><b th:text="${#lists.size(analysis.missingIssues())}">3</b><span>missing elements</span></div>
+        </div>
+
+        <div class="layout">
+
+            <nav class="side">
+                <a href="#obligations">Obligations</a>
+                <a href="#timeline">Timeline</a>
+                <a href="#monitoring">Monitoring</a>
+                <a href="#exceptions">Exceptions</a>
+                <a href="#verification">Verification</a>
+                <a href="#issues">Unclear or missing</a>
+                <a href="#airspace">Airspace</a>
+                <a href="#document">Document</a>
+                <a href="#accusations">Accusation check</a>
+                <button class="btn-text" type="button" onclick="window.print()" style="margin-top:14px">Export report (PDF)</button>
+            </nav>
+
+            <div>
+
+                <section class="block" id="obligations">
+                    <h2>Obligations</h2>
+                    <p class="intro">Who must do what, as written in the agreement.</p>
+                    <div class="balance" th:if="${!#lists.isEmpty(analysis.balance())}">
+                        <h3 class="sub" style="margin-top:0">Who carries the obligations</h3>
+                        <div class="brow" th:each="b : ${analysis.balance()}">
+                            <span th:text="${b.party()}">Party A</span>
+                            <div class="bar"><span th:style="|width: ${b.percent()}%|" style="width: 100%"></span></div>
+                            <b th:text="${b.count()}">3</b>
+                        </div>
+                        <div class="brow" th:remove="all"><span>Party B</span><div class="bar"><span style="width: 33%"></span></div><b>1</b></div>
+                        <p class="note" th:if="${!#strings.isEmpty(analysis.balanceNote())}" th:text="${analysis.balanceNote()}">Party A has 3 obligations, Party B only 1. The obligations are not balanced.</p>
+                    </div>
+                    <p class="empty" th:if="${#lists.isEmpty(analysis.obligations())}">No obligations were found.</p>
+                    <table th:unless="${#lists.isEmpty(analysis.obligations())}">
+                        <thead><tr><th>Party</th><th>Obligation</th><th>Clause</th><th>Deadline</th></tr></thead>
+                        <tbody>
+                        <tr th:each="o : ${analysis.obligations()}">
+                            <td class="party" data-label="Party" th:text="${o.party()}">Party A</td>
+                            <td th:text="${o.text()}">Withdraw heavy weapons from the line of contact.</td>
+                            <td data-label="Clause"><span class="tag" th:if="${!#strings.isEmpty(o.clause())}" th:text="${o.clause()}">Article 2</span></td>
+                            <td class="small" data-label="Deadline" th:text="${o.deadline()}">Within 72 hours</td>
+                        </tr>
+                        <tr th:remove="all">
+                            <td class="party">Party B</td>
+                            <td>Allow humanitarian aid to reach civilians.</td>
+                            <td><span class="tag">Article 4</span></td>
+                            <td class="small"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="block" id="timeline">
+                    <h2>Timeline</h2>
+                    <p class="intro">What must happen, and when, counted from the start of the ceasefire.</p>
+                    <p class="empty" th:if="${#lists.isEmpty(analysis.timeline())}">No obligation with an exact deadline was found.</p>
+                    <div class="timeline">
+                        <div class="step" th:each="o : ${analysis.timeline()}">
+                            <span class="when" th:text="${o.when()}">At the start</span>
+                            <p><b th:text="${o.party()}">All parties</b> &ndash; <span th:text="${o.text()}">Stop all attacks.</span>
+                                <span class="tag" th:if="${!#strings.isEmpty(o.clause())}" th:text="${o.clause()}">Article 1</span></p>
+                        </div>
+                        <div class="step" th:remove="all"><span class="when">3 days</span><p><b>Party A</b> &ndash; Withdraw heavy weapons. <span class="tag">Article 2</span></p></div>
+                    </div>
+                </section>
+
+                <section class="block" id="monitoring">
+                    <h2>Monitoring</h2>
+                    <p class="intro">Real dates for each obligation. Choose the start date of the ceasefire, then mark what was done.</p>
+                    <div class="mon-top">
+                        <form th:action="@{/agreements/{id}/start-date(id=${agreement.id})}" method="post">
+                            <label>Ceasefire start
+                                <input type="date" name="date" th:value="${agreement.startDateText}" onchange="this.form.submit()">
+                            </label>
+                        </form>
+                        <div class="mon-progress">
+                            <div class="mon-bar"><span th:style="'width:' + ${monitor.percent} + '%'" style="width:60%"></span></div>
+                            <b th:text="${monitor.done} + ' of ' + ${monitor.total}">3 of 5</b> obligations done
+                        </div>
+                    </div>
+                    <p class="empty" th:if="${monitor.total == 0}">No obligations to follow.</p>
+                    <div class="mon-list">
+                        <div class="mon-row" th:each="r : ${monitor.rows}" th:classappend="${r.css}">
+                            <span class="mdot"></span>
+                            <div class="mtext"><b th:text="${r.party}">Party A</b> &ndash; <span th:text="${r.text}">Withdraw heavy weapons.</span>
+                                <span class="tag" th:if="${!#strings.isEmpty(r.clause)}" th:text="${r.clause}">Article 2</span></div>
+                            <div class="mdue"><b th:text="${r.dueDate}">1 Dec 2020</b>
+                                <small th:if="${!#strings.isEmpty(r.dueNote)}" th:classappend="${r.css == 'late' and r.status != 'VIOLATED'} ? 'warn'" th:text="${r.dueNote}">in 28 days</small></div>
+                            <form class="seg" th:action="@{/agreements/{id}/obligations/{i}/status(id=${agreement.id}, i=${r.index})}" method="post">
+                                <button type="submit" name="status" value="DONE" class="s-done" th:classappend="${r.status == 'DONE'} ? 'on'">Done</button>
+                                <button type="submit" name="status" value="PENDING" class="s-pend" th:classappend="${r.status == 'PENDING'} ? 'on'">Pending</button>
+                                <button type="submit" name="status" value="VIOLATED" th:classappend="${r.status == 'VIOLATED'} ? 'on'">Violated</button>
+                            </form>
+                        </div>
+                    </div>
+                    <p class="note" th:if="${agreement.startDate == null}">No start date yet. Choose it above to see the real dates.</p>
+                </section>
+
+                <section class="block" id="exceptions">
+                    <h2>Exceptions</h2>
+                    <p class="intro">Cases where an obligation does not apply or is paused.</p>
+                    <p class="empty" th:if="${#lists.isEmpty(analysis.exceptions())}">No exceptions were found.</p>
+                    <div class="item" th:each="e : ${analysis.exceptions()}">
+                        <p><span th:text="${e.text()}">A party may defend itself if it is directly attacked.</span>
+                            <span class="tag" th:if="${!#strings.isEmpty(e.clause())}" th:text="${e.clause()}">Article 3</span></p>
+                        <p class="by" th:if="${!#strings.isEmpty(e.appliesTo())}" th:text="'Applies to: ' + ${e.appliesTo()}">Applies to: All parties</p>
+                    </div>
+                </section>
+
+                <section class="block" id="verification">
+                    <h2>Verification mechanisms</h2>
+                    <p class="intro">How compliance with the agreement is checked.</p>
+                    <p class="empty" th:if="${#lists.isEmpty(analysis.verification())}">No verification mechanisms were found.</p>
+                    <div class="item" th:each="v : ${analysis.verification()}">
+                        <p><span th:text="${v.mechanism()}">Joint Monitoring Commission checks the withdrawal of weapons.</span>
+                            <span class="tag" th:if="${!#strings.isEmpty(v.clause())}" th:text="${v.clause()}">Article 5</span></p>
+                        <p class="by" th:if="${!#strings.isEmpty(v.responsible())}" th:text="'Responsible: ' + ${v.responsible()}">Responsible: Joint Monitoring Commission</p>
+                    </div>
+                </section>
+
+                <section class="block" id="issues">
+                    <h2>Unclear or missing</h2>
+                    <p class="intro">Weak points that can lead to disputes about what the agreement means.</p>
+
+                    <h3 class="sub">Ambiguous wording</h3>
+                    <p class="empty" th:if="${#lists.isEmpty(analysis.ambiguousIssues())}">Nothing was marked as ambiguous.</p>
+                    <div class="issue" th:each="i : ${analysis.ambiguousIssues()}">
+                        <div class="kind">Ambiguous</div>
+                        <p class="quote" th:text="${i.quote()}">as soon as possible</p>
+                        <p th:text="${i.problem()}">There is no exact time limit.</p>
+                        <p class="fix" th:text="'Suggestion: ' + ${i.suggestion()}">Suggestion: Replace it with a number of hours.</p>
+                        <div class="rewrite" th:if="${!#strings.isEmpty(i.rewrite())}">
+                            <span>Clearer wording</span>
+                            <p th:text="${i.rewrite()}">The Parties shall withdraw all heavy weapons within 72 hours.</p>
+                        </div>
+                    </div>
+
+                    <h3 class="sub">Missing elements</h3>
+                    <p class="empty" th:if="${#lists.isEmpty(analysis.missingIssues())}">Nothing was marked as missing.</p>
+                    <div class="issue missing" th:each="i : ${analysis.missingIssues()}">
+                        <div class="kind">Missing</div>
+                        <p th:text="${i.problem()}">There is no definition of what counts as a violation.</p>
+                        <p class="fix" th:text="'Suggestion: ' + ${i.suggestion()}">Suggestion: Add a list of the acts that are violations.</p>
+                        <div class="rewrite" th:if="${!#strings.isEmpty(i.rewrite())}">
+                            <span>Clause that could be added</span>
+                            <p th:text="${i.rewrite()}">A violation is any attack or movement of forces across the line of contact.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="block" id="airspace">
+                    <h2>Airspace</h2>
+                    <p class="intro">Rules about aircraft, drones and flights. Found with a keyword search; the verdict follows simple rules.</p>
+                    <div class="air-card">
+                        <div class="air-sky"><span class="air-path"></span><span class="air-plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span></div>
+                        <div class="air-head">
+                            <span class="verdict" th:classappend="${airspace.css}" th:text="${airspace.verdictText}">Partly covered</span>
+                            <p th:text="${airspace.summary}">The text mentions aircraft in 2 clauses, but 3 topics are not covered.</p>
+                        </div>
+                        <div class="issue" th:each="c : ${airspace.clauses}">
+                            <div class="kind">Clause about aircraft</div>
+                            <p class="quote" th:text="${c.shortText}">Military aircraft shall not enter the buffer zone.</p>
+                            <p class="fix" th:if="${!#strings.isEmpty(c.note)}" th:text="${c.note}">Vague wording</p>
+                        </div>
+                        <h3 class="sub" th:if="${!#lists.isEmpty(airspace.notCovered)}">Not covered</h3>
+                        <div class="air-chips">
+                            <span class="chip warn" th:each="t : ${airspace.notCovered}" th:text="${t.name}">Drones and unmanned aircraft</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="block" id="document">
+                    <h2>Document</h2>
+                    <p class="intro">The text of the agreement. Ambiguous wording is <mark>marked</mark>.</p>
+                    <div class="doc" th:utext="${documentHtml}"><p>The Parties shall act <mark>as soon as possible</mark> to stop all hostilities.</p></div>
+                </section>
+
+                <section class="block" id="accusations">
+                    <h2>Accusation check</h2>
+                    <p class="intro">Describe an alleged violation. PaxiAI finds the clauses closest in meaning and says if the text supports the accusation.</p>
+
+                    <form th:action="@{/agreements/{id}/accusations(id=${agreement.id})}" method="post" data-busy="accuse">
+                        <div class="chips">
+                            <button type="button" onclick="document.getElementById('text').value=this.textContent">Heavy weapons were moved closer to the line of contact after the ceasefire started.</button>
+                            <button type="button" onclick="document.getElementById('text').value=this.textContent">Aid convoys were stopped at a checkpoint for two days.</button>
+                            <button type="button" onclick="document.getElementById('text').value=this.textContent">Monitors were refused entry to the buffer zone.</button>
+                            <button type="button" onclick="document.getElementById('text').value=this.textContent">A drone flew over the buffer zone.</button>
+                            <button type="button" onclick="document.getElementById('text').value=this.textContent">A military aircraft flew in the exclusion zone.</button>
+                        </div>
+                        <label class="field" for="text" style="margin-top:0">Accusation</label>
+                        <textarea id="text" name="text" required
+                                  placeholder="e.g. On 12 May, Party A kept artillery 5 km from the line of contact."></textarea>
+                        <p style="margin-top:14px"><button class="btn" type="submit">Check accusation</button></p>
+                    </form>
+                    <p class="caution">The result judges the text of the agreement only. It does not prove that the event happened.</p>
+
+                    <div class="result" th:each="a : ${accusations}">
+                        <p class="claim" th:text="${a.text()}">On 12 May, Party A kept artillery 5 km from the line.</p>
+                        <span class="verdict part" th:class="|verdict ${a.result().css()}|" th:text="${a.result().label()}">Partly supported</span>
+                        <p style="margin:12px 0 0" th:text="${a.result().reasoning()}">A clause covers the withdrawal of heavy weapons, but the distance is not defined.</p>
+
+                        <th:block th:unless="${#lists.isEmpty(a.result().clauses())}">
+                            <h4>Clauses used</h4>
+                            <blockquote th:each="c : ${a.result().clauses()}" th:text="${c}">Article 2: All heavy weapons shall be withdrawn from the line of contact within 72 hours.</blockquote>
+                        </th:block>
+
+                        <th:block th:unless="${#lists.isEmpty(a.result().missingEvidence())}">
+                            <h4>Evidence still needed</h4>
+                            <ul><li th:each="m : ${a.result().missingEvidence()}" th:text="${m}">The exact date and time of the event</li></ul>
+                        </th:block>
+
+                        <div class="when" th:text="${a.createdAtText()}">3 Nov 2026, 14:35</div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </th:block>
+
+</main>
+
+<div class="busy" id="busy"><div class="ring"></div><p id="busy-text">Working...</p><small>This can take a few seconds.</small></div>
+
+</body>
+</html>

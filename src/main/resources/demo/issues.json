@@ -1,0 +1,46 @@
+{
+  "issues": [
+    {
+      "type": "AMBIGUOUS",
+      "quote": "as soon as possible",
+      "problem": "There is no exact time limit, so each party can understand it differently.",
+      "suggestion": "Replace it with a number of hours or days.",
+      "rewrite": "The Parties shall withdraw all heavy weapons within 72 hours from the start of the ceasefire."
+    },
+    {
+      "type": "AMBIGUOUS",
+      "quote": "appropriate measures",
+      "problem": "It is not said which measures are meant.",
+      "suggestion": "List the measures or give examples.",
+      "rewrite": "Each Party shall stop all attacks, using the measures listed in Annex 1."
+    },
+    {
+      "type": "AMBIGUOUS",
+      "quote": "a reasonable distance from the line",
+      "problem": "The distance is not defined.",
+      "suggestion": "Give the distance in kilometres.",
+      "rewrite": "Heavy weapons shall be kept at least 15 km from the line of contact."
+    },
+    {
+      "type": "MISSING",
+      "quote": "",
+      "problem": "There is no definition of what counts as a violation.",
+      "suggestion": "Add a list of the acts that are violations.",
+      "rewrite": "A violation is any attack, shelling or movement of forces across the line of contact after the start of the ceasefire."
+    },
+    {
+      "type": "MISSING",
+      "quote": "",
+      "problem": "There is no process to report and handle violations.",
+      "suggestion": "Add who receives reports, and how fast they must answer.",
+      "rewrite": "Violations shall be reported to the Joint Commission within 24 hours, and the Commission shall answer within 48 hours."
+    },
+    {
+      "type": "MISSING",
+      "quote": "",
+      "problem": "There is no way to solve disputes about the meaning of the agreement.",
+      "suggestion": "Name a body that decides in case of disagreement.",
+      "rewrite": "Disputes about this agreement shall be decided by the Joint Commission by majority vote."
+    }
+  ]
+}

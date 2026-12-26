@@ -1,0 +1,9 @@
+{
+  "criteria": [
+    { "name": "Obligations", "score": 78, "comment": "Most obligations name the party and the action." },
+    { "name": "Deadlines", "score": 55, "comment": "Some deadlines are exact, others use vague words." },
+    { "name": "Verification", "score": 66, "comment": "A commission exists, but its powers are not detailed." },
+    { "name": "Violation conditions", "score": 30, "comment": "Violations are not defined and there is no process after a violation." }
+  ],
+  "summary": "This is demo data. The agreement is clear about who must do what, but it is weak on violations and on how they are handled."
+}

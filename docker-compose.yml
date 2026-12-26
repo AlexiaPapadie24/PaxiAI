@@ -1,0 +1,24 @@
+# Porneste cele doua servicii de care are nevoie PaxiAI: PostgreSQL si ChromaDB.
+#   docker compose up -d
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: paxiai
+      POSTGRES_USER: paxiai
+      POSTGRES_PASSWORD: paxiai
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  chroma:
+    image: chromadb/chroma:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - chromadata:/data
+
+volumes:
+  pgdata:
+  chromadata:

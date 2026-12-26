@@ -1,0 +1,77 @@
+{
+  "obligations": [
+    {
+      "party": "All parties",
+      "text": "Stop all attacks and hostile acts.",
+      "clause": "Article 1",
+      "deadline": "From the start of the ceasefire",
+      "deadlineHours": 0
+    },
+    {
+      "party": "Party A",
+      "text": "Give the monitors free access to the ceasefire zone.",
+      "clause": "Article 5",
+      "deadline": "Within 24 hours",
+      "deadlineHours": 24
+    },
+    {
+      "party": "Party A",
+      "text": "Withdraw heavy weapons from the line of contact.",
+      "clause": "Article 2",
+      "deadline": "Within 72 hours",
+      "deadlineHours": 72
+    },
+    {
+      "party": "Party B",
+      "text": "Withdraw heavy weapons from the line of contact.",
+      "clause": "Article 2",
+      "deadline": "Within 72 hours",
+      "deadlineHours": 72
+    },
+    {
+      "party": "Party A",
+      "text": "Hand over the map of minefields to the Commission.",
+      "clause": "Article 6",
+      "deadline": "Within 5 days",
+      "deadlineHours": 120
+    },
+    {
+      "party": "Party A",
+      "text": "Release all prisoners of war.",
+      "clause": "Article 7",
+      "deadline": "Within 10 days",
+      "deadlineHours": 240
+    },
+    {
+      "party": "All parties",
+      "text": "Allow humanitarian aid to reach civilians.",
+      "clause": "Article 4",
+      "deadline": "",
+      "deadlineHours": null
+    }
+  ],
+  "exceptions": [
+    {
+      "text": "A party may defend itself if it is directly attacked.",
+      "clause": "Article 3",
+      "appliesTo": "All parties"
+    },
+    {
+      "text": "Withdrawal may be delayed in areas with mines, until they are cleared.",
+      "clause": "Article 2",
+      "appliesTo": "Party A and Party B"
+    }
+  ],
+  "verification": [
+    {
+      "mechanism": "Joint Monitoring Commission checks the withdrawal of weapons.",
+      "clause": "Article 5",
+      "responsible": "Joint Monitoring Commission"
+    },
+    {
+      "mechanism": "Weekly written report to the parties.",
+      "clause": "Article 5",
+      "responsible": "Joint Monitoring Commission"
+    }
+  ]
+}

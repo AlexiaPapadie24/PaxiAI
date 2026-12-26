@@ -1,0 +1,10 @@
+{
+  "verdict": "PARTIALLY_SUPPORTED",
+  "reasoning": "This is demo data, not a real assessment. The clauses shown below are the ones found in your agreement that are closest to the accusation. Set LLM_API_KEY to get a real verdict.",
+  "clauses": [],
+  "missingEvidence": [
+    "The exact date and time of the event",
+    "The place of the event, with coordinates if possible",
+    "Which party did it, and proof of this (photos, reports, witnesses)"
+  ]
+}

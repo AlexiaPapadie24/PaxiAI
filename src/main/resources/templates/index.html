@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PaxiAI</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="../static/css/style.css">
+    <script th:src="@{/js/app.js}" src="../static/js/app.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="wrap">
+        <a class="brand" th:href="@{/}" href="#">Paxi<span>AI</span></a>
+        <nav class="pillnav">
+            <a class="on" th:href="@{/}" href="index.html">Home</a>
+            <a th:href="@{/#agreements}" href="#agreements">Agreements</a>
+            <a th:href="@{/#how}" href="#how">How it works</a>
+        </nav>
+        <a class="btn-lite" th:href="@{/#upload}" href="#upload">Upload</a>
+    </div>
+</header>
+
+<div class="notice demo" th:if="${demo}">
+    <div class="wrap"><strong>Demo mode.</strong> No API key was found, so the results are sample data and not read from your document.
+        Set <code>LLM_API_KEY</code> and restart the application for real analysis.</div>
+</div>
+<div class="notice error" th:if="${error}">
+    <div class="wrap" th:text="${error}">Please choose a PDF file.</div>
+</div>
+
+<main class="wrap">
+
+    <!-- sus: carduri | card mijloc | titlu -->
+    <div class="hero">
+
+        <section class="hero-text">
+            <h1>Effortlessly analyse ceasefire agreements</h1>
+            <p class="lead">Upload an agreement as a PDF. PaxiAI lists who must do what, points out unclear
+                wording and missing parts, and checks accusations of violations against the text.</p>
+            <div class="hero-buttons">
+                <a class="btn" th:href="@{/#upload}" href="#upload">Analyse an agreement</a>
+                <a class="btn btn-dark" th:href="@{/#how}" href="#how">How it works</a>
+            </div>
+            <div class="stats">
+                <div><b th:text="${total}">2</b><span>agreements analysed</span></div>
+                <div><b th:text="${average}">73</b><span>average clarity</span></div>
+            </div>
+        </section>
+
+        <section class="hero-phone">
+            <div class="phonecard" id="showcase">
+                <div class="mode">
+                    <button type="button" class="on" data-slide="0">Scan</button>
+                    <button type="button" data-slide="1" th:if="${latest != null}">Analysis</button>
+                    <button type="button" data-slide="2" th:if="${latest != null}">Timeline</button>
+                </div>
+                <div class="slides">
+
+                    <!-- 1. scanarea unui acord exemplu (arata ce face aplicatia) -->
+                    <div class="slide on">
+                        <div class="scan">
+                            <div class="scanline"></div>
+                            <span class="plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
+                            <div class="scandoc">
+                                <div class="dh">Example agreement</div>
+                                <p class="cl c1"><b>1.</b> A complete ceasefire is declared starting <u>12:00 am on November 10</u>.<span class="tg t-ok">Deadline</span></p>
+                                <p class="cl c2"><b>2.</b> The Agdam District shall be returned by November 20.<span class="tg t-ok">Obligation</span></p>
+                                <p class="cl c3"><b>4.</b> Peacekeepers shall be deployed <mark>concurrently with the withdrawal</mark> of the troops.<span class="tg t-warn">Ambiguous</span></p>
+                                <p class="cl c4"><b>8.</b> <mark>Military aircraft</mark> shall not enter the buffer zone.<span class="tg t-air">Airspace</span></p>
+                                <p class="cl c5"><b>?</b> <i>No definition of a violation</i><span class="tg t-bad">Missing</span></p>
+                            </div>
+                            <div class="suggest"><small>Clearer wording</small>Peacekeepers shall be deployed in step with a phased withdrawal, following a timeline agreed by both commands.</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. ultima analiza (date reale) -->
+                    <div class="slide" th:if="${latest != null}">
+                        <div class="dash">
+                            <div class="dtitle" th:text="${#strings.abbreviate(latest.title, 34)}">Minsk II ceasefire, 2015</div>
+                            <div class="dgauge">
+                                <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="g-bg"/>
+                                    <circle cx="60" cy="60" r="50" class="g-fg" stroke-dasharray="201 314"
+                                            th:attr="stroke-dasharray=|${latest.clarityScore * 3.14} 314|"/></svg>
+                                <div class="mg-num"><span th:text="${latest.clarityScore}">64</span><small>/100</small></div>
+                            </div>
+                            <div class="mg-level" th:text="${latestAnalysis.level()}">Partly clear</div>
+                            <div class="crit" th:each="c : ${latestAnalysis.criteria()}">
+                                <span th:text="${#strings.replace(c.name(), 'Violation conditions', 'Violations')}">Obligations</span>
+                                <i style="--w: 80%" th:style="|--w: ${c.score()}%|"></i>
+                                <em th:text="${c.score()}">80</em>
+                            </div>
+                            <div class="crit" th:remove="all"><span>Deadlines</span><i style="--w: 60%"></i><em>60</em></div>
+                            <div class="mini-stats">
+                                <div><b th:text="${#lists.size(latestAnalysis.obligations())}">14</b><span>obligations</span></div>
+                                <div><b th:text="${#lists.size(latestAnalysis.ambiguousIssues())}">5</b><span>unclear</span></div>
+                                <div><b th:text="${#lists.size(latestAnalysis.missingIssues())}">3</b><span>missing</span></div>
+                            </div>
+                            <a class="dlink" th:href="@{/agreements/{id}(id=${latest.id})}">View full results &rarr;</a>
+                        </div>
+                    </div>
+
+                    <!-- 3. timeline-ul ultimului acord (date reale) -->
+                    <div class="slide" th:if="${latest != null}">
+                        <div class="tl">
+                            <p class="tl-empty" th:if="${#lists.isEmpty(latestAnalysis.timeline())}">No obligation with an exact deadline was found.</p>
+                            <div class="tli" th:each="o, s : ${latestAnalysis.timeline()}" th:if="${s.index < 4}"
+                                 th:style="|animation-delay: ${s.index * 0.4}s|">
+                                <span class="dot"></span>
+                                <div class="row"><em th:text="${o.when()}">At the start</em><span class="tg2" th:text="${#strings.abbreviate(o.party(), 26)}">Party A</span></div>
+                                <p th:text="${#strings.abbreviate(o.text(), 70)}">Stop all attacks.</p>
+                            </div>
+                            <div class="tli warn" th:if="${latestNoDate > 0}" style="animation-delay: 1.8s">
+                                <span class="dot"></span>
+                                <div class="row"><em>No exact date</em><span class="tg2 w">Unclear</span></div>
+                                <p th:text="${latestNoDate} + (${latestNoDate == 1} ? ' obligation has' : ' obligations have') + ' no exact deadline.'">2 obligations have no exact deadline.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="hero-cards" id="agreements">
+            <div class="cats">
+                <span>Obligations</span><span>Exceptions</span><span>Verification</span>
+                <span>Ambiguous wording</span><span>Missing elements</span>
+                <span class="more">+ Accusation check</span>
+            </div>
+            <div class="listcard">
+                <div class="list-head">
+                    <h2 style="margin:0">Analysed agreements</h2>
+                    <span class="label" th:text="${#lists.size(agreements)}">2</span>
+                </div>
+
+                <p class="empty" th:if="${#lists.isEmpty(agreements)}">Nothing here yet. Upload your first agreement.</p>
+
+                <a class="agreement-row" th:each="a : ${agreements}" th:href="@{/agreements/{id}(id=${a.id})}" href="agreement.html">
+                    <span class="row-title" th:text="${a.title}">Minsk II ceasefire, 2015</span>
+                    <span class="row-score mid" th:if="${a.done}" th:class="|row-score ${a.scoreClass}|">
+                        <span th:text="${a.clarityScore}">64</span><small>clarity</small>
+                    </span>
+                    <span class="row-score low" th:unless="${a.done}"><small>failed</small></span>
+                    <span class="row-meta"><span th:text="${a.fileName}">minsk-ii.pdf</span> &middot; <span th:text="${a.uploadedAtText}">3 Nov 2026, 14:20</span></span>
+                </a>
+                <a class="agreement-row" th:remove="all" href="agreement.html">
+                    <span class="row-title">Gaza ceasefire proposal</span>
+                    <span class="row-score good"><span>82</span><small>clarity</small></span>
+                    <span class="row-meta">gaza.pdf &middot; 28 Oct 2026, 09:05</span>
+                </a>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- incarcare -->
+    <section class="uploadband" id="upload">
+        <div>
+            <h2>Analyse a new agreement</h2>
+            <p class="lead" style="margin-top:8px">Choose a PDF with a text layer. The analysis takes about half a minute.</p>
+        </div>
+        <form class="upload" th:action="@{/agreements}" method="post" enctype="multipart/form-data" data-busy="upload">
+            <label class="drop">
+                Choose the agreement (PDF)
+                <input type="file" name="file" accept="application/pdf,.pdf" required>
+            </label>
+            <label class="field" for="title">Title <span style="font-weight:400;color:#8f9c94">(optional)</span></label>
+            <input type="text" id="title" name="title" placeholder="e.g. Minsk II ceasefire, 2015">
+            <p style="margin-top:20px"><button class="btn" type="submit">Analyse agreement</button></p>
+        </form>
+    </section>
+
+    <div class="steps" id="how">
+        <div><span>1</span><h3>Upload</h3><p>Add the agreement as a PDF. The text is read and cleaned.</p></div>
+        <div><span>2</span><h3>Analyse</h3><p>Obligations, exceptions, verification, unclear wording and a clarity score.</p></div>
+        <div><span>3</span><h3>Check accusations</h3><p>Compare an alleged violation with the clauses of the agreement.</p></div>
+    </div>
+</main>
+
+<div class="busy" id="busy"><div class="ring"></div><p id="busy-text">Working...</p><small>This can take up to a minute. Please do not close the page.</small></div>
+
+</body>
+</html>
