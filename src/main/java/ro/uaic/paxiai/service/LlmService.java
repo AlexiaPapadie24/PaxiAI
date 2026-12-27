@@ -14,11 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Vorbeste cu un API de LLM in format OpenAI, de exemplu Gemini.
- * Furnizorul se alege din application.properties.
- * Fara cheie merge in modul DEMO, cu raspunsuri de exemplu.
- */
+// vorbeste cu un api de llm in format openai, de exemplu gemini
+// furnizorul se alege din application.properties
+// fara cheie merge in modul demo
 @Service
 public class LlmService {
 
@@ -52,10 +50,8 @@ public class LlmService {
         return apiKey == null || apiKey.isBlank();
     }
 
-    /**
-     * Trimite un prompt si intoarce raspunsul ca JSON
-     * task e numele functiei, folosit la raspunsurile demo.
-     */
+    // trimite un prompt si intoarce raspunsul ca json
+    // task e numele functiei, folosit la demo
     public JsonNode askJson(String task, String systemPrompt, String userText) {
         if (isDemo()) {
             return readDemo(task);
@@ -68,19 +64,26 @@ public class LlmService {
                         Map.of("role", "system", "content", systemPrompt),
                         Map.of("role", "user", "content", userText)));
 
-        String response = post("/chat/completions", body);
-        String content = parse(response).path("choices").path(0).path("message").path("content").asText();
-        return parse(cleanJson(content));
+        // daca json-ul e gresit cerem din nou, maxim 3 ori
+        for (int attempt = 1; ; attempt++) {
+            String response = post("/chat/completions", body);
+            String content = parse(response).path("choices").path(0).path("message").path("content").asText();
+            try {
+                return parse(cleanJson(content));
+            } catch (IllegalStateException e) {
+                if (attempt >= 3) throw e;
+            }
+        }
     }
 
-    /**transforma textele in embeddings, adica liste de numere*/
+    // transforma textele in liste de numere
     public List<double[]> embed(List<String> texts) {
         List<double[]> result = new ArrayList<>();
         if (isDemo()) {
             for (String t : texts) result.add(HashEmbedder.embed(t));
             return result;
         }
-        for (int i = 0; i < texts.size(); i += 100) {     // maxim 100 de texte pe cerere
+        for (int i = 0; i < texts.size(); i += 100) {     // maxim 100 de texte odata
             List<String> batch = texts.subList(i, Math.min(i + 100, texts.size()));
             Map<String, Object> body = Map.of("model", embeddingModel, "input", batch);
             String response = post("/embeddings", body);
@@ -94,10 +97,7 @@ public class LlmService {
         return result;
     }
 
-    /**
-     * Trimite o cerere POST. Planul gratuit are limita mica,
-     * deci la erorile 429 si 503 asteapta si incearca din nou, maxim 4 ori
-     */
+    // trimite cererea, la erorile 429 si 503 asteapta si incearca din nou, maxim 4 ori
     private String post(String path, Object body) {
         for (int attempt = 1; ; attempt++) {
             try {
@@ -116,6 +116,7 @@ public class LlmService {
         }
     }
 
+    // scoate ```json din jurul raspunsului
     private String cleanJson(String text) {
         String t = text.trim();
         if (t.startsWith("```")) {
